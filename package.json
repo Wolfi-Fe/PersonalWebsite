@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "preview": "node scripts/preview.mjs",
-    "check": "node scripts/check-site.mjs && node scripts/check-motion.mjs"
+    "check": "node scripts/check-site.mjs && node scripts/check-motion.mjs && node scripts/check-season.mjs"
   },
   "engines": {
     "node": ">=18"

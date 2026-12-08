@@ -1,0 +1,67 @@
+/* Weihnachtszeit im bestehenden Whitewelpe-Stil: Farben und Layout bleiben, dazu Schnee, Lichterkette und ein Gruß.
+   Aktiv nur, wenn season.js data-season=weihnachten setzt (1. Dezember bis 6. Januar). */
+html[data-season=weihnachten] { --snow: #eaf4ff; --candle: #ffe2a8; }
+
+/* Schnee: zwei ruhende Ebenen. Bewegung läuft nur bei data-motion=active (Regel in hud.css). */
+html[data-season=weihnachten] body::before,
+html[data-season=weihnachten] body::after { content: ''; position: fixed; z-index: 30; inset: -420px -30px auto; height: calc(100vh + 420px); pointer-events: none; }
+html[data-season=weihnachten] body::before {
+  opacity: .55;
+  background-size: 380px 420px;
+  background-image:
+    radial-gradient(circle at 23px 41px, var(--snow) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 97px 188px, var(--snow) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle at 148px 77px, var(--snow) 0 .9px, transparent 1.6px),
+    radial-gradient(circle at 211px 301px, var(--snow) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle at 262px 139px, var(--snow) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 318px 392px, var(--snow) 0 .9px, transparent 1.6px),
+    radial-gradient(circle at 351px 232px, var(--snow) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 64px 333px, var(--snow) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 181px 12px, var(--snow) 0 1.1px, transparent 1.8px);
+}
+html[data-season=weihnachten] body::after {
+  opacity: .7;
+  background-size: 520px 420px;
+  background-image:
+    radial-gradient(circle at 48px 120px, var(--snow) 0 1.8px, transparent 2.8px),
+    radial-gradient(circle at 156px 372px, var(--snow) 0 2.2px, transparent 3.3px),
+    radial-gradient(circle at 243px 58px, var(--snow) 0 1.6px, transparent 2.6px),
+    radial-gradient(circle at 301px 246px, #c9e9ff 0 2px, transparent 3.1px),
+    radial-gradient(circle at 389px 160px, var(--snow) 0 1.7px, transparent 2.7px),
+    radial-gradient(circle at 452px 330px, #d9ccff 0 2.1px, transparent 3.2px),
+    radial-gradient(circle at 498px 22px, var(--snow) 0 1.6px, transparent 2.6px);
+}
+@keyframes snow-fall { to { translate: 0 420px; } }
+@keyframes snow-sway { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+html[data-season=weihnachten][data-motion=active] body::before { animation: snow-fall 40s linear infinite, snow-sway 11s ease-in-out infinite alternate; will-change: transform, translate; }
+html[data-season=weihnachten][data-motion=active] body::after { animation: snow-fall 24s linear infinite, snow-sway 8s ease-in-out infinite alternate; will-change: transform, translate; }
+
+/* Lichterkette unter der Werkzeugleiste, in den Farben des Logos mit etwas Kerzenlicht. Zwei Gruppen blinken im Wechsel. */
+html[data-season=weihnachten] .hud-toolbar::before,
+html[data-season=weihnachten] .hud-toolbar::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 26px; pointer-events: none; background-repeat: repeat-x; background-size: 200px 26px; }
+html[data-season=weihnachten] .hud-toolbar::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='26'%3E%3Cdefs%3E%3CradialGradient id='a'%3E%3Cstop offset='0' stop-color='%238edfff' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%238edfff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b'%3E%3Cstop offset='0' stop-color='%23b89afa' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23b89afa' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M0 1Q25 11 50 1T100 1T150 1T200 1' fill='none' stroke='%234f6c8c' stroke-width='1'/%3E%3Ccircle cx='25' cy='14' r='11' fill='url(%23a)'/%3E%3Crect x='23' y='6' width='4' height='3' fill='%235b7694'/%3E%3Cellipse cx='25' cy='13.5' rx='3' ry='4.3' fill='%23b9ebff'/%3E%3Ccircle cx='125' cy='14' r='11' fill='url(%23b)'/%3E%3Crect x='123' y='6' width='4' height='3' fill='%235b7694'/%3E%3Cellipse cx='125' cy='13.5' rx='3' ry='4.3' fill='%23d2c0ff'/%3E%3C/svg%3E"); }
+html[data-season=weihnachten] .hud-toolbar::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='26'%3E%3Cdefs%3E%3CradialGradient id='a'%3E%3Cstop offset='0' stop-color='%23ffe2a8' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23ffe2a8' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b'%3E%3Cstop offset='0' stop-color='%23eaf4ff' stop-opacity='.45'/%3E%3Cstop offset='1' stop-color='%23eaf4ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='75' cy='14' r='11' fill='url(%23a)'/%3E%3Crect x='73' y='6' width='4' height='3' fill='%235b7694'/%3E%3Cellipse cx='75' cy='13.5' rx='3' ry='4.3' fill='%23ffe9bd'/%3E%3Ccircle cx='175' cy='14' r='11' fill='url(%23b)'/%3E%3Crect x='173' y='6' width='4' height='3' fill='%235b7694'/%3E%3Cellipse cx='175' cy='13.5' rx='3' ry='4.3' fill='%23f4f9ff'/%3E%3C/svg%3E"); }
+@keyframes lights-glow { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+html[data-season=weihnachten][data-motion=active] .hud-toolbar::before { animation: lights-glow 5s ease-in-out infinite; }
+html[data-season=weihnachten][data-motion=active] .hud-toolbar::after { animation: lights-glow 5s ease-in-out -2.5s infinite; }
+
+/* Gruß und Countdown in der Werkzeugleiste. */
+.season-status { display: inline-flex; align-items: center; gap: 8px; margin-left: 6px; padding-left: 16px; border-left: 1px solid #47638380; color: #b7d3ee; letter-spacing: .04em; font-size: 10px; }
+.season-flake { color: var(--ice); font-size: 13px; line-height: 1; text-shadow: 0 0 10px #8edfff80; }
+.season-short { display: none; }
+html[data-season=weihnachten] .hero-bottom .small-star { color: var(--snow); text-shadow: 0 0 10px #8edfff66; }
+html[data-season=weihnachten] .logo-art { box-shadow: 0 0 65px #327be926, 0 0 110px #905af014, 0 -1px 0 #eaf4ff40; }
+
+/* Die Erinnerungsseite bleibt still: nur leiser Schnee, keine Lichter. */
+html[data-season=weihnachten] body.memorial-page::after,
+html[data-season=weihnachten] .memorial-page .hud-toolbar::before,
+html[data-season=weihnachten] .memorial-page .hud-toolbar::after { content: none; }
+html[data-season=weihnachten] body.memorial-page::before { opacity: .4; }
+
+@media(max-width:700px) {
+  .season-status { margin-left: 0; padding-left: 10px; gap: 6px; font-size: 9px; }
+  .season-long { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+  .season-short { display: inline; }
+  html[data-season=weihnachten] .hud-toolbar::before,
+  html[data-season=weihnachten] .hud-toolbar::after { background-size: 150px 20px; height: 20px; }
+}

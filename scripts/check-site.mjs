@@ -20,6 +20,8 @@ for(const file of files){
   ];
   if(assetVersions.some(version => !version))issues.push(`${file}: missing cache version for motion assets`);
   else if(new Set(assetVersions).size !== 1)issues.push(`${file}: motion asset cache versions do not match`);
+  const seasonVersions = [html.match(/href="season\.css\?v=([^"]+)"/)?.[1], html.match(/src="season\.js\?v=([^"]+)"/)?.[1]];
+  if(seasonVersions.some(version => !version) || seasonVersions[0] !== seasonVersions[1])issues.push(`${file}: season assets missing or cache versions do not match`);
   for(const match of html.matchAll(/(?:href|src)="([^"]+)"/g)){
     const value=match[1];
     if(/^(https?:|mailto:|tel:|data:)/.test(value))continue;
