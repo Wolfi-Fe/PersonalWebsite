@@ -40,7 +40,12 @@
   root.dataset.season = state.season;
   root.dataset.seasonPhase = state.phase;
 
+  const version = doc.currentScript?.src.split('?v=')[1];
   const decorate = () => {
+    const scene = doc.createElement('script');
+    scene.src = 'season-scene.js' + (version ? `?v=${version}` : '');
+    doc.head.append(scene);
+
     // Die Erinnerungsseite bleibt still: kein Gruß, keine Lichter (siehe season.css).
     if (doc.body.classList.contains('memorial-page')) return;
 

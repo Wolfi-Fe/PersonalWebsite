@@ -28,11 +28,11 @@ Der erste Check benötigt die laufende Vorschau und prüft die acht Seiten sowie
 - Der Schnellzugriff bietet direkte Seitenlinks per Klick oder Strg+K, Pfeiltasten, Enter und Escape. Eine Suchfunktion ist nicht enthalten.
 - JARVIS KI wird auf einer kurzen Projektseite mit Entwicklungsstatus vorgestellt.
 - Animationen starten automatisch nur bei erkennbarem Hardware-Grafikpfad, ohne reduzierte Bewegung und im sichtbaren Tab. Der Status in der Werkzeugleiste ist zusätzlich ein barrierefrei bedienbarer Schalter: Eine bewusste manuelle Auswahl überschreibt die Automatik für diese Website und wird im Browser gespeichert.
-- Die Grafikprüfung speichert und überträgt keine Rendererinformationen; ihr kleiner WebGL-Testkontext wird sofort freigegeben. Die Effekte verwenden CSS-Transformationen und Deckkraft.
+- Die Grafikprüfung speichert und überträgt keine Rendererinformationen; ihr kleiner WebGL-Testkontext wird sofort freigegeben. Die Effekte verwenden CSS-Transformationen und Deckkraft; der Schneefall der Weihnachtszeit läuft auf einem Canvas.
 
 ## Weihnachtszeit
 
-Vom 1. Dezember bis einschließlich 6. Januar schaltet `season.js` automatisch den Winterlook aus `season.css` ein; danach verschwindet er ohne weiteres Zutun. Farben und Layout bleiben unverändert. Dazu kommen Schnee, eine Lichterkette unter der Werkzeugleiste, ein Gruß auf der Startseite und der Countdown bis Heiligabend. Schnee und Lichter bewegen sich nur, wenn Animationen aktiv sind. Die Lili-Seite zeigt nur leisen Schnee.
+Vom 1. Dezember bis einschließlich 6. Januar schaltet `season.js` automatisch den Winterlook ein und lädt dafür `season-scene.js` nach; danach verschwindet er ohne weiteres Zutun. Farben und Layout bleiben unverändert. Die Szene wird im Browser auf Canvas gezeichnet: Schneefall mit Tiefe, Wind und einzelnen Schneekristallen, eine verschneite Tannengirlande mit Lichtern unter der Werkzeugleiste und Schneehauben auf Logo und Karten. Dazu kommen ein Gruß auf der Startseite und der Countdown bis Heiligabend. Schnee und Lichter bewegen sich nur, wenn Animationen aktiv sind; sonst steht die Szene still. Die Lili-Seite zeigt nur leisen Schnee.
 
 Vorschau außerhalb der Saison: `?saison=weihnachten` an die Adresse anhängen, `?saison=aus` blendet den Look aus. Der Zeitraum und die Texte stehen in `seasonState` in `season.js`.
 
