@@ -30,11 +30,11 @@ Der erste Check benötigt die laufende Vorschau und prüft die acht Seiten sowie
 - Animationen starten automatisch nur bei erkennbarem Hardware-Grafikpfad, ohne reduzierte Bewegung und im sichtbaren Tab. Der Status in der Werkzeugleiste ist zusätzlich ein barrierefrei bedienbarer Schalter: Eine bewusste manuelle Auswahl überschreibt die Automatik für diese Website und wird im Browser gespeichert.
 - Die Grafikprüfung speichert und überträgt keine Rendererinformationen; ihr kleiner WebGL-Testkontext wird sofort freigegeben. Die Effekte verwenden CSS-Transformationen und Deckkraft; der Schneefall der Weihnachtszeit läuft auf einem Canvas.
 
-## Weihnachtszeit
+## Winter und Jahreswechsel
 
-Vom 1. Dezember bis einschließlich 6. Januar schaltet `season.js` automatisch den Winterlook ein und lädt dafür `season-scene.js` nach; danach verschwindet er ohne weiteres Zutun. Farben und Layout bleiben unverändert. Die Szene wird im Browser auf Canvas gezeichnet: Schneefall mit Tiefe, Wind und einzelnen Schneekristallen, eine verschneite Tannengirlande mit Lichtern unter der Werkzeugleiste und Schneehauben auf Logo und Karten. Dazu kommen ein Gruß auf der Startseite und der Countdown bis Heiligabend. Schnee und Lichter bewegen sich nur, wenn Animationen aktiv sind; sonst steht die Szene still. Die Lili-Seite zeigt nur leisen Schnee.
+Beim Laden wählt `season.js` nach dem lokalen Datum die Szene. Vom 1. bis 26. Dezember leuchtet die Girlande. Vom 27. Dezember bis 6. Januar erscheint Feuerwerk hinter dem Wolf auf der Startseite. Der Countdown wechselt an Neujahr zum Willkommensgruß. Schnee bleibt bis Ende Februar. Die Szene berücksichtigt den Animationsschalter. Auf Lilis Seite fällt nur leiser Schnee.
 
-Vorschau außerhalb der Saison: `?saison=weihnachten` an die Adresse anhängen, `?saison=aus` blendet den Look aus. Der Zeitraum und die Texte stehen in `seasonState` in `season.js`.
+Zur Vorschau an die Adresse anhängen – `?saison=weihnachten`, `?saison=silvester`, `?saison=neujahr`, `?saison=winter` oder `?saison=aus`.
 
 ## Betrieb
 

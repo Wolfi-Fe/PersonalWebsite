@@ -29,22 +29,16 @@
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, s, s);
   });
-  const crystal = sprite(64, (ctx, s) => {
-    ctx.translate(s / 2, s / 2);
-    ctx.strokeStyle = 'rgba(240,248,255,.95)';
-    ctx.lineCap = 'round';
-    ctx.shadowColor = 'rgba(150,215,255,.9)';
-    ctx.shadowBlur = 5;
-    for (let arm = 0; arm < 6; arm++) {
-      ctx.rotate(Math.PI / 3);
-      ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -26); ctx.stroke();
-      ctx.lineWidth = 1.7;
-      for (const [at, len] of [[-10, 7], [-17, 6], [-22, 3.5]]) {
-        ctx.beginPath(); ctx.moveTo(0, at); ctx.lineTo(-len, at - len * .8); ctx.moveTo(0, at); ctx.lineTo(len, at - len * .8); ctx.stroke();
-      }
+  // Kleine, unregelmäßige Eiskörnchen im Fokus, weiche Flocken im Vordergrund.
+  const grains = Array.from({length: 6}, (_, i) => sprite(32, ctx => {
+    const random = seeded(32 + i);
+    ctx.fillStyle = '#eef8ff';
+    for (let j = 0; j < 13; j++) {
+      ctx.beginPath();
+      ctx.arc(7 + random() * 18, 9 + random() * 14, 2 + random() * 5, 0, Math.PI * 2);
+      ctx.fill();
     }
-  });
+  }));
 
   function startSnow() {
     const canvas = doc.createElement('canvas');
@@ -62,21 +56,21 @@
         x: random() * (width + 80) - 40,
         y: anywhere ? random() * height : -20,
         depth,
-        radius: near ? 5 + random() * 5 : .7 + depth * depth * 2.6,
-        fall: near ? 70 + random() * 30 : 16 + depth * 44,
+        radius: near ? 4 + random() * 5 : .48 + depth ** 2 * (1 + random() * 1.4),
+        fall: (13 + depth ** 2 * 73) * (.8 + random() * .4),
         phase: random() * 6.28,
         sway: .5 + random() * 1.1,
-        spin: (random() - .5) * .8,
+        spin: (random() - .5) * 2,
         angle: random() * 6.28,
-        crystal: !near && depth > .8 && random() < .45,
-        alpha: near ? .16 + random() * .12 : .3 + depth * .6,
+        grain: near || depth < .35 ? softFlake : grains[Math.floor(random() * grains.length)],
+        alpha: near ? .15 + random() * .14 : .24 + depth * .46,
       };
     };
     const resize = () => {
       width = window.innerWidth; height = window.innerHeight;
       canvas.width = width * dpr; canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.min(240, Math.round(width * height / 7500 * (quiet ? .4 : 1)));
+      const count = Math.min(460, Math.round(width * height / 3600 * (quiet ? .4 : 1)));
       flakes = Array.from({length: count}, () => makeFlake(true));
       draw();
     };
@@ -84,15 +78,13 @@
       ctx.clearRect(0, 0, width, height);
       for (const f of flakes) {
         ctx.globalAlpha = f.alpha;
-        if (f.crystal) {
-          const size = f.radius * 4.2;
-          ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.angle);
-          ctx.drawImage(crystal, -size / 2, -size / 2, size, size);
-          ctx.restore();
-        } else {
-          const size = f.radius * 2.6;
-          ctx.drawImage(softFlake, f.x - size / 2, f.y - size / 2, size, size);
-        }
+        const size = f.radius * 2.6;
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.angle);
+        ctx.scale(1, .77 + .23 * Math.cos(f.angle * 2));
+        ctx.drawImage(f.grain, -size / 2, -size / 2, size, size);
+        ctx.restore();
       }
       ctx.globalAlpha = 1;
     };
@@ -102,8 +94,9 @@
       const wind = 9 * Math.sin(clock * .13) + 6 * Math.sin(clock * .41 + 1.3) + 5;
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
-        f.y += f.fall * dt;
-        f.x += (wind * (.35 + f.depth) + Math.sin(f.phase + clock * f.sway) * 9 * (.3 + f.depth)) * dt;
+        const gust = Math.sin(clock * .83 + f.y * .006 + f.x * .002);
+        f.y += f.fall * (1 + .11 * Math.sin(clock * f.sway + f.phase)) * dt;
+        f.x += ((wind + 14 * gust) * (.35 + f.depth) + Math.sin(f.phase + clock * f.sway) * 9 * (.3 + f.depth)) * dt;
         f.angle += f.spin * dt;
         if (f.y > height + 20) flakes[i] = makeFlake(false);
         else if (f.x > width + 40) f.x = -40;
@@ -233,26 +226,31 @@
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const random = seeded(seed);
-      const p = Array.from({length: 6}, () => random() * 6.28);
-      const taper = x => Math.pow(Math.min(1, x / 26, (full - x) / 26), .55);
-      const topAt = x => EDGE - taper(x) * (8.5 + 4 * Math.sin(x * .017 + p[0]) + 2.4 * Math.sin(x * .049 + p[1]) + 1.1 * Math.sin(x * .12 + p[2]));
-      const bottomAt = x => EDGE + taper(x) * (2.2 + 1.5 * Math.sin(x * .07 + p[3]) + Math.max(0, 3.5 * Math.sin(x * .023 + p[4]) - 1.6));
-      ctx.beginPath(); ctx.moveTo(0, EDGE);
-      for (let x = 0; x <= full; x += 2) ctx.lineTo(x, topAt(x));
-      for (let x = full; x >= 0; x -= 2) ctx.lineTo(x, bottomAt(x));
-      ctx.closePath();
-      const body = ctx.createLinearGradient(0, EDGE - 13, 0, EDGE + 6);
-      body.addColorStop(0, '#ffffff'); body.addColorStop(.45, '#eef5ff'); body.addColorStop(.8, '#c3d8f3'); body.addColorStop(1, '#9db9e0');
-      ctx.fillStyle = body; ctx.fill();
-      ctx.save(); ctx.clip();
-      // Kaltes Streulicht von unten und ein paar Glitzerpunkte.
-      ctx.globalAlpha = .5; ctx.strokeStyle = '#8ecbff'; ctx.lineWidth = 2;
-      ctx.beginPath(); for (let x = 0; x <= full; x += 2) ctx.lineTo(x, bottomAt(x)); ctx.stroke();
-      ctx.globalAlpha = 1;
-      for (let i = 0; i < full / 9; i++) {
-        const x = random() * full, y = topAt(x) + 1.5 + random() * 5;
-        ctx.fillStyle = `rgba(255,255,255,${.5 + random() * .5})`;
-        ctx.fillRect(x, y, .9, .9);
+      // Überlagerte Verwehungen und eine körnige Abbruchkante.
+      const noise = step => {
+        const points = Array.from({length: Math.ceil(full / step) + 2}, () => random() - .5);
+        return x => {
+          const i = Math.floor(x / step), t = x / step - i;
+          return points[i] + (points[i + 1] - points[i]) * t * t * (3 - 2 * t);
+        };
+      };
+      const drift = noise(61), ridge = noise(17), powder = noise(3), lip = noise(9);
+      ctx.save();
+      for (let x = 0; x < full; x += .5) {
+        const taper = Math.sqrt(Math.min(1, x / 15, (full - x) / 15));
+        const top = EDGE - taper * (10 + 11 * drift(x) + 4 * ridge(x) + 1.6 * powder(x) + random());
+        const bottom = EDGE + taper * (2 + 3 * lip(x) + 13 * Math.max(0, lip(x) - .26) + random());
+        const body = ctx.createLinearGradient(0, top, 0, bottom + .1);
+        body.addColorStop(0, '#fff');
+        body.addColorStop(.33, '#eff7ff');
+        body.addColorStop(.72, '#c6d9ef');
+        body.addColorStop(1, '#7895b6');
+        ctx.fillStyle = body;
+        ctx.fillRect(x, top, .85, bottom - top);
+        for (let j = 0; j < 4; j++) {
+          ctx.fillStyle = random() < .5 ? '#527ead30' : '#ffffffaa';
+          ctx.fillRect(x, top + random() * (bottom - top), random() * 1.5, .8);
+        }
       }
       ctx.restore();
     };
@@ -276,6 +274,109 @@
     });
   }
 
+  // Die Flugbahn wird aus der Zeit berechnet, auch für das ruhende Bild.
+  function buildFireworks() {
+    const art = doc.querySelector('.hero-art');
+    if (!art) return;
+    const random = seeded(1231);
+    const canvas = doc.createElement('canvas');
+    canvas.className = 'season-burst';
+    canvas.setAttribute('aria-hidden', 'true');
+    art.append(canvas);
+    const ctx = canvas.getContext('2d');
+    const shells = [
+      {x: -.15, y: .16, radius: .21, delay: 0, color: '#81dbff'},
+      {x: 1.04, y: .34, radius: .28, delay: 2.2, color: '#c19aff'},
+      {x: -.09, y: .76, radius: .14, delay: 4.5, color: '#ffe2ac'}
+    ];
+    for (const shell of shells) {
+      shell.sparks = Array.from({length: 105}, (_, i) => {
+        const angle = i * 2.4 + random() * .12;
+        const speed = Math.sqrt(1 - random() ** 2) * (.65 + random() * .45);
+        return {vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          life: 1.1 + random() * 1.45, size: .45 + random(), phase: random() * 8};
+      });
+    }
+    let width, mobile, frame = 0, last = 0, elapsed = 1.65;
+    function draw(still) {
+      ctx.clearRect(0, 0, width * 2, width * 1.8);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      for (const [i, shell] of shells.entries()) {
+        if (mobile && i === 2) continue;
+        const t = still ? .65 + i * .23 : (elapsed + 7 - shell.delay) % 7 - 1;
+        if (t > 2.55) continue;
+        const x = width * (.5 + (mobile ? (i ? .91 : .1) : shell.x));
+        const y = width * (.4 + (mobile ? -.025 : shell.y));
+        const r = width * (mobile ? .17 : shell.radius);
+        ctx.strokeStyle = ctx.fillStyle = shell.color;
+        if (t < 0) {
+          const rocket = u => [x + r * .16 * u, y + r * (-1.6 * u + .8 * u * u)];
+          for (let j = 0; j < 20; j++) {
+            ctx.globalAlpha = (1 - j / 20) * Math.min(1, (t + 1) * 5);
+            const [px, py] = rocket(t - j * .008);
+            ctx.drawImage(softFlake, px - 2, py - 2, 4, 4);
+          }
+          continue;
+        }
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
+        glow.addColorStop(0, shell.color);
+        glow.addColorStop(1, shell.color + '00');
+        ctx.globalAlpha = .14 * Math.max(0, 1 - t / 2) + .36 * Math.exp(-9 * t);
+        ctx.fillStyle = glow;
+        ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+        ctx.fillStyle = shell.color;
+        for (const spark of shell.sparks) {
+          if (t >= spark.life) continue;
+          const fade = Math.min(1, (spark.life - t) * 1.4);
+          ctx.lineWidth = spark.size;
+          // Luftwiderstand bremst die Ausbreitung, die Schwerkraft krümmt die Spuren.
+          let px = x, py = y;
+          for (let j = 5; j >= 0; j--) {
+            const u = Math.max(0, t - j * .066);
+            const distance = r * (1 - Math.exp(-2.2 * u));
+            const nx = x + spark.vx * distance + r * .035 * u;
+            const ny = y + spark.vy * distance + r * .17 * u * u;
+            if (j < 5) {
+              ctx.globalAlpha = fade * (.62 - .12 * j);
+              ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke();
+            }
+            px = nx; py = ny;
+          }
+          ctx.globalAlpha = fade * (.72 + .28 * Math.sin(spark.phase + 13 * t));
+          ctx.fillRect(px - .8, py - .8, 1.6, 1.6);
+          ctx.drawImage(softFlake, px - 3, py - 3, 6, 6);
+        }
+      }
+    }
+    const tick = now => {
+      elapsed += Math.min(.06, (now - last) / 1000);
+      last = now;
+      draw(false);
+      frame = requestAnimationFrame(tick);
+    };
+    const sync = () => {
+      if (!width) return;
+      cancelAnimationFrame(frame);
+      if (!isActive()) return draw(true);
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+    new MutationObserver(sync).observe(root, {attributes: true, attributeFilter: ['data-motion']});
+    new ResizeObserver(() => {
+      width = art.clientWidth;
+      mobile = window.innerWidth <= 900;
+      canvas.width = width * 2 * dpr;
+      canvas.height = width * 1.8 * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sync();
+    }).observe(art);
+  }
+
   startSnow();
-  if (!quiet) { buildGarland(); buildSnowcaps(); }
+  if (!quiet) {
+    if (root.dataset.season === 'weihnachten') buildGarland();
+    if (root.dataset.season === 'silvester') buildFireworks();
+    buildSnowcaps();
+  }
 })();

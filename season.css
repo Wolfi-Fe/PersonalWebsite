@@ -1,6 +1,9 @@
-/* Weihnachtszeit im bestehenden Whitewelpe-Stil: Farben und Layout bleiben. Dazu kommen Schneefall,
-   eine verschneite Tannengirlande mit Lichtern, Schneehauben und ein Gruß.
-   Aktiv nur, wenn season.js data-season=weihnachten setzt (1. Dezember bis 6. Januar); die Szene zeichnet season-scene.js. */
+/* Dezember bis Februar. Die Szene zeichnet season-scene.js. */
+html:is([data-season=silvester],[data-season=winter]) .hero-stage {
+  background: radial-gradient(ellipse at 86% 0%, #49377280, transparent 48%),
+              radial-gradient(ellipse at 42% 0%, #12456399, transparent 52%), #070e1b;
+}
+.season-burst { position: absolute; pointer-events: none; z-index: -1; width: 200%; max-width: none; height: 180%; left: -50%; top: -40%; }
 .season-snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
 
 .season-garland { position: absolute; left: 0; right: 0; top: 100%; height: 104px; margin-top: -9px; overflow: hidden; pointer-events: none; }
@@ -30,9 +33,10 @@ html[data-season=weihnachten] .memorial-page .page-hero { padding-top: 85px; }
 html[data-season=weihnachten] .hero-bottom .small-star { color: #eaf4ff; text-shadow: 0 0 10px #8edfff66; }
 
 @media(max-width:700px) {
+  html[data-season=silvester] .hero-art.logo-art { margin-top: clamp(42px, 13vw, 65px); }
   .season-status { margin-left: 0; padding-left: 10px; gap: 6px; font-size: 9px; }
   .season-long { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-  .season-short { display: inline; }
+  .season-short { display: inline; white-space: nowrap; }
   .season-garland { height: 80px; }
   html[data-season=weihnachten] .hero { padding-top: 84px; }
   html[data-season=weihnachten] .page-hero { padding-top: 96px; }

@@ -1,4 +1,4 @@
-// Saisonales Erscheinungsbild: vom 1. Dezember bis einschließlich 6. Januar weihnachtlich.
+// Winter von Dezember bis Februar, mit eigener Szene zum Jahreswechsel.
 // Klassisches Skript im <head>, damit das Attribut vor dem ersten Zeichnen gesetzt ist.
 // Es wird nichts gespeichert oder übertragen; ausgewertet wird nur das Datum des Geräts.
 (function (global) {
@@ -8,7 +8,7 @@
   function seasonState(date) {
     const month = date.getMonth();
     const day = date.getDate();
-    const state = (phase, greeting, status, short) => ({ season: 'weihnachten', phase, greeting, status, short });
+    const state = (phase, greeting, status, short, season = 'weihnachten') => ({ season, phase, greeting, status, short });
     if (month === 11 && day <= 23) {
       const days = 24 - day;
       return days === 1
@@ -16,15 +16,25 @@
         : state('advent', 'Schöne Adventszeit', `Noch ${days} Tage bis Heiligabend`, `${days} Tage`);
     }
     if (month === 11 && day <= 26) return state('fest', 'Frohe Weihnachten', 'Frohe Weihnachten', 'Frohes Fest');
-    if (month === 11) return state('jahreswechsel', 'Guten Rutsch', 'Guten Rutsch ins neue Jahr', 'Guten Rutsch');
-    if (month === 0 && day <= 6) return state('neujahr', 'Frohes neues Jahr', 'Frohes neues Jahr', 'Frohes Neues');
+    if (month === 11) {
+      const year = date.getFullYear() + 1;
+      const remaining = day === 31 ? '1 Tag' : `${32 - day} Tage`;
+      return state('jahreswechsel', 'Guten Rutsch ins neue Jahr', `Noch ${remaining} bis ${year}`, remaining, 'silvester');
+    }
+    if (month === 0 && day <= 6) return state('neujahr', 'Frohes neues Jahr', `Willkommen ${date.getFullYear()}`, String(date.getFullYear()), 'silvester');
+    if (month <= 1) return state('winter', 'Winterliche Grüße', 'Winterzeit', 'Winter', 'winter');
     return null;
   }
 
   // Vorschau außerhalb der Saison: ?saison=weihnachten zeigt den Look, ?saison=aus blendet ihn aus.
   function resolveSeason(date, override) {
     if (override === 'aus') return null;
-    return seasonState(date) || (override === 'weihnachten' ? seasonState(new Date(2000, 11, 24)) : null);
+    const year = date.getFullYear();
+    if (override === 'weihnachten') return seasonState(new Date(year, 11, 24));
+    if (override === 'silvester') return seasonState(new Date(year, 11, 31));
+    if (override === 'neujahr') return seasonState(new Date(year, 0, 1));
+    if (override === 'winter') return seasonState(new Date(year, 1, 1));
+    return seasonState(date);
   }
 
   global.whitewelpeSeason = { seasonState, resolveSeason };
@@ -56,7 +66,7 @@
       const flake = doc.createElement('span');
       flake.className = 'season-flake';
       flake.setAttribute('aria-hidden', 'true');
-      flake.textContent = '❄';
+      flake.textContent = state.season === 'silvester' ? '✦' : '❄';
       const long = doc.createElement('span');
       long.className = 'season-long';
       long.textContent = state.status;
